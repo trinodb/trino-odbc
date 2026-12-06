@@ -68,7 +68,11 @@ function Choose-DriverName([string]$UserProvided, [string]$BuildKind) {
 
 function Set-DriverKeys([string]$BaseKey, [string]$DriverName, [hashtable]$Props) {
   $driversKey = Join-Path $BaseKey "ODBC Drivers"
-  New-Item -Path $driversKey -Force | Out-Null
+  # New-Item -Force replaces an existing key with an empty one, which removes
+  # all other drivers from the list, so only create the key when it is missing
+  if (-not (Test-Path -LiteralPath $driversKey)) {
+    New-Item -Path $driversKey -Force | Out-Null
+  }
   New-ItemProperty -Path $driversKey -Name $DriverName -Value "Installed" -PropertyType String -Force | Out-Null
 
   $driverKey = Join-Path $BaseKey $DriverName
